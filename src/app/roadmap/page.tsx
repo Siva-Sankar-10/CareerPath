@@ -82,13 +82,15 @@ export default function RoadmapPage() {
         error: userError,
       } = await supabase.auth.getUser();
 
-      if (userError) {
-        throw userError;
+      // A missing session is an expected state for signed-out visitors.
+      // Send them to login instead of throwing AuthSessionMissingError.
+      if (!user) {
+        window.location.href = "/login?next=/roadmap";
+        return;
       }
 
-      if (!user) {
-        setError("You must be logged in to view your roadmap.");
-        return;
+      if (userError) {
+        throw userError;
       }
 
       /*
