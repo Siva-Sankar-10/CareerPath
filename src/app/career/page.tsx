@@ -80,11 +80,18 @@ export default function CareerPage() {
       // 3. Save the career to the user's profile
       const { error: profileError } = await supabase
         .from("profiles")
-        .update({
-          target_role_id: Number(selectedRole.id),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", user.id);
+        .upsert(
+          {
+            id: user.id,
+            full_name:
+              user.user_metadata?.full_name ??
+              user.user_metadata?.name ??
+              null,
+            target_role_id: Number(selectedRole.id),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "id" }
+        );
 
       if (profileError) {
         console.error(
