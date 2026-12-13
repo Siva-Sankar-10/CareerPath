@@ -12,7 +12,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function handleLogin(e: React.FormEvent) {
@@ -21,61 +20,29 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (error) {
-      setError(error.message);
+      if (error) throw error;
+      if (!data.user) throw new Error("Unable to log in. Please try again.");
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("target_role_id")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      if (profileError) throw profileError;
+
+      router.replace(profile?.target_role_id ? "/" : "/career");
+      router.refresh();
+    } catch (err) {
+      console.error("Login error:", err);
+      setError(err instanceof Error ? err.message : "Unable to log in.");
       setLoading(false);
-      return;
-    }
-
-    if (!data.user) {
-      setError("Unable to log in.");
-      setLoading(false);
-      return;
-    }
-
-    console.log("Logged in user:", data.user);
-
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("target_role_id")
-      .eq("id", data.user.id)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error("Profile check error:", profileError);
-      setError("Unable to load your profile. Please try again.");
-      setLoading(false);
-      return;
-    }
-
-    if (profile?.target_role_id) {
-      router.push("/");
-      return;
-    }
-
-    router.push("/career");
-  }
-
-  async function handleGoogleLogin() {
-    setGoogleLoading(true);
-    setError("");
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (error) {
-      console.error("Google login error:", error);
-      setError(error.message);
-      setGoogleLoading(false);
     }
   }
 
@@ -173,29 +140,6 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Continue"}
             </button>
           </form>
-
-          {/* Divider */}
-          <div className="flex items-center gap-4 my-6">
-            <div className="h-px flex-1 bg-gray-200" />
-
-            <span className="text-sm text-gray-400">
-              OR
-            </span>
-
-            <div className="h-px flex-1 bg-gray-200" />
-          </div>
-
-          {/* Google */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={googleLoading}
-            className="w-full rounded-lg border border-gray-300 bg-white py-3 font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {googleLoading
-              ? "Connecting to Google..."
-              : "Continue with Google"}
-          </button>
 
           {/* Register */}
           <p className="text-center text-sm text-gray-500 mt-6">
