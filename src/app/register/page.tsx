@@ -37,9 +37,9 @@ export default function RegisterPage() {
             return;
         }
 
-        if (password.length < 6) {
+        if (password.length < 8) {
             setError(
-                "Password must contain at least 6 characters."
+                "Password must contain at least 8 characters."
             );
             return;
         }
@@ -68,7 +68,7 @@ export default function RegisterPage() {
             }
 
             if (data.session) {
-                router.push("/career-selection");
+                router.push("/career");
                 router.refresh();
                 return;
             }
@@ -179,7 +179,9 @@ export default function RegisterPage() {
                                 onChange={(event) =>
                                     setPassword(event.target.value)
                                 }
-                                placeholder="Create a password"
+                                placeholder="At least 8 characters"
+                                minLength={8}
+                                required
                                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 autofill:text-gray-900"
                                 disabled={loading}
                             />
@@ -205,6 +207,8 @@ export default function RegisterPage() {
                                     )
                                 }
                                 placeholder="Confirm your password"
+                                minLength={8}
+                                required
                                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 autofill:text-gray-900"
                                 disabled={loading}
                             />
